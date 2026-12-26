@@ -1,0 +1,21 @@
+# Security operations
+## Configure authenticator MFA
+Generate a random Base32 secret locally for each account. Example Node.js command generates 20 random bytes encoded as 32 Base32 characters:
+```sh
+node -e "const a='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',b=require('node:crypto').randomBytes(20);let s='',n=0,v=0;for(const x of b){v=(v<<8)|x;n+=8;while(n>=5){n-=5;s+=a[(v>>n)&31]}}console.log(s)"
+```
+Add the secret manually in an authenticator app with a distinct account label, 6 digits, 30-second interval (TOTP). Owner: set ADMIN_TOTP_SECRET in .env; restart. Staff: securely provision their secret in Staff accounts. Do not send secrets in Discord, reuse secrets across accounts, or expose them in shared screenshots. The staff secret is encrypted at rest; the owner secret is stored in the private environment file. Sign in with the current six-digit code. Recently used counters are rejected; keep the host clock synchronized. To require MFA everywhere, provision all staff first, then enable REQUIRE_2FA=true and restart. Accounts lacking an authenticator secret cannot log in while enforced.
+
+Keep recovery access to the hosting panel and securely backed-up authenticator secrets. If an owner loses the authenticator, a trusted operator with shell/config access must replace the secret and restart; the owner can then reset staff credentials and MFA. No recovery codes are implemented. Changing the owner secret may require waiting for the next TOTP interval if a counter was recently used.
+
+## Configure guardrails
+Suggested starting values: maximum pending 2–3, checkout cooldown 15–30 seconds, minimum Discord account age 7 days, dual payment review enabled if two independent reviewers are available. Adjust for legitimate customer accessibility. Maintenance pauses **new** purchases only. Staff must check actual payments before cancellation/approval; the bot never transfers refunds itself. Assign distinct web logins and limit Discord Manage Server privileges. The dual-approval interface restriction prevents a reviewer from counting their dashboard identity and Discord identity on the same order, but cannot prevent one person holding multiple independently provisioned accounts; restrict account provisioning.
+
+## Network deployment
+Keep HOST=127.0.0.1 when local only. On a hosted server behind HTTPS set SECURE_COOKIE=true, restrict direct access to the raw allocation port, and configure a trusted reverse proxy. Use TLS, rate-limit login and dashboard endpoints at proxy, and restrict administrative access to a VPN/IP range if possible. Webhook path must be accessible to Razorpay when configured and signature checks must remain enabled. Avoid forwarding untrusted X-Forwarded-For to security decisions. Sessions are process-memory and reset on restart; SQLite holds revoked account revisions and TOTP replay checks. Authentication limits are in-memory per address and username. For multi-tenant/high-volume use, introduce centralized rate limiting, monitoring and a dedicated identity provider.
+
+## Secrets and storage
+Use actual random credentials, distinct bot/gateway/webhook secrets and a 32-byte STOCK_KEY. Store .env outside public access, use restrictive filesystem permissions, avoid source control and backup secret separately. Digital stock values and staff TOTP secrets are AES-256-GCM encrypted; stock fingerprints use keyed HMAC and reject duplicate units. Other transaction metadata and references in SQLite/backups are not encrypted by the application; use host disk encryption and private backups. Keep data backups off-host and test restores. A wrong encryption key fails startup on an initialized V2 database.
+
+## Operational checks
+Review audit history for unusual login failures, stock removals, staff changes, manual approvals, refunds, and order exports. Audit history is database-backed, not cryptographically tamper-proof against a host administrator. Verify Discord bot permissions and role hierarchy after updates. Update dependencies only after testing. Bot token, bank/gateway API credentials and secret stock codes should never be logged or shared. Rotate exposed secrets and revoke affected sessions by resetting staff account or restarting for owner. Perform an external review before handling significant real-money volume.
