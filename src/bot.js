@@ -58,6 +58,12 @@ export function checkoutModal(productId,defaultMethod='manual'){
  const input=(id,label,required=true,max=50,value='')=>{const x=new TextInputBuilder().setCustomId(id).setLabel(label).setStyle(TextInputStyle.Short).setRequired(required).setMaxLength(max);if(value)x.setValue(value);return new ActionRowBuilder().addComponents(x)};
  return new ModalBuilder().setCustomId('store:checkout:'+productId).setTitle('Complete your order').addComponents(input('quantity','Quantity (1–10)',true,2,'1'),input('method','Payment method: manual or razorpay',true,8,defaultMethod),input('coupon','Coupon code (optional)',false,32));
 }
+export function welcomeMessage({storeName,userId,bindings=[],canVerify=false}){
+ const link=key=>{const id=bindings.find(x=>x.key===key)?.channel;return id?'<#'+id+'>':'#'+key};
+ const embed=new EmbedBuilder().setColor(0x7065ee).setTitle('Welcome to '+storeName).setDescription('1. Read the rules in '+link('rules')+'\n2. Accept them in '+link('verify-here')+' to get your verified role\n3. Browse products in '+link('store-catalogue')+'\n4. Need help? Open a ticket in '+link('purchase-tickets'));
+ const components=canVerify?[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('store:verify').setLabel('Accept rules & verify').setStyle(ButtonStyle.Success))]:[];
+ return {content:'Welcome <@'+userId+'>!',embeds:[embed],components,allowedMentions:{parse:[],users:[userId]}};
+}
 export async function startBot(env,store,pay){
  const client=new Client({intents:[GatewayIntentBits.Guilds,...(env.WELCOME_ENABLED==='true'?[GatewayIntentBits.GuildMembers]:[])]});
  const ep={flags:MessageFlags.Ephemeral,allowedMentions:{parse:[]}};
@@ -177,7 +183,7 @@ export async function startBot(env,store,pay){
    }
    }catch(e){console.error('Discord operation failed:',e.message);if(i.deferred)await reply(i,'Could not complete: '+(e.message.length<180?e.message:'operation failed')).catch(()=>{});else await i.reply({...ep,content:'Could not complete request.'}).catch(()=>{})}
  });
- if(env.WELCOME_ENABLED==='true')client.on(Events.GuildMemberAdd,async member=>{if(member.guild.id!==env.DISCORD_GUILD_ID)return;try{const ch=await routeChannel(member.guild,'welcome');await ch.send({content:'Welcome '+member.user.username+'! Read the rules, accept verification and explore the store.',allowedMentions:{parse:[]}})}catch(e){console.error('Welcome:',e.message)}});
+ if(env.WELCOME_ENABLED==='true')client.on(Events.GuildMemberAdd,async member=>{if(member.guild.id!==env.DISCORD_GUILD_ID)return;try{const ch=await routeChannel(member.guild,'welcome');await ch.send(welcomeMessage({storeName:env.STORE_NAME||'Shadow Store',userId:member.id,bindings:store.community.bindings(),canVerify:Boolean(env.VERIFIED_ROLE_ID)}))}catch(e){console.error('Welcome:',e.message)}});
  async function flushOutbox(){const guild=await client.guilds.fetch(env.DISCORD_GUILD_ID);store.community.expire();for(const row of store.community.queue()){
    try{const ch=safeRouteChannel(guild,await guild.channels.fetch(row.channel),row.route);const p=row.payload;let title='Shadow Store',body='',components=[];
     if(row.kind==='payment'||row.kind==='order'||row.kind==='confirmed'){const o=store.order(p.id);requireValue(o,'Order missing');const publicRoute=['completed-orders','proofs'].includes(row.route);
