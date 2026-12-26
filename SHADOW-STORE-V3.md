@@ -1,4 +1,4 @@
-# Shadow Store V3 — 71 route map · 52 slash commands
+# Shadow Store V3 — 71 route map · 53 slash commands (V3.3 includes /setup)
 
 This package upgrades the previous V2 bot for the channels shown in your two screenshots. It does not change or create channels on your Discord server until you configure it and explicitly run the commands.
 
