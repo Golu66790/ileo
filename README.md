@@ -2,7 +2,9 @@
 
 > **Railway / GitHub deployment (V3.2):** Start with [RAILWAY-GITHUB-SETUP.md](RAILWAY-GITHUB-SETUP.md). Extract this package; the app files belong directly in the GitHub repository root.
 
-# Shadow Store · Premium V3
+# Shadow Store · Premium V3.3 — Button Setup
+
+**New: type /setup for the private owner-only button setup center. Read [BUTTON-SETUP.md](BUTTON-SETUP.md) first.**
 
 **Start with [SHADOW-STORE-V3.md](SHADOW-STORE-V3.md) for the new owner-only payment workflow and 71 channel routes.** The remaining installation, storage and security setup follows V2.
 **Original single-server Discord digital store** with a private web control center. Node.js 24, Discord.js 14, SQLite. V3 extends V2 and includes non-destructive database migrations. Source code, tests, and dependency lockfile are included; no real credentials or customer data are bundled.

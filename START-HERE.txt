@@ -1,4 +1,4 @@
-SHADOW STORE V3.2: RAILWAY BUILD FIX
+SHADOW STORE V3.3: BUTTON SETUP + RAILWAY BUILD FIX
 
 Your screenshot says:
 1. Only the ZIP archive is in GitHub. Railway cannot build a ZIP.
@@ -29,3 +29,7 @@ DO THIS IN ORDER:
 Never upload an archive as the only file on GitHub. Do not upload .env or secrets.
 The GitHub uploader keeps your account private and never force-pushes.
 For more detail read RAILWAY-GITHUB-SETUP.md.
+
+6. Once the Discord bot is online, type /setup as the configured owner.
+   Click Auto map, then Channel status; bind missing routes.
+   Click Publish all panels, then Confirm publish. Read BUTTON-SETUP.md.
