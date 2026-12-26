@@ -1,0 +1,20 @@
+{
+  "name": "shadow-store",
+  "version": "3.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "test": "node --test",
+    "check": "node --check src/index.js && node --check src/store.js && node --check src/bot.js && node --check src/web.js && node --check src/payment.js && node --check public/app.js && node --check src/security.js && node --check src/backup.js && node --check src/channels.js && node --check src/community.js",
+    "backup": "node --env-file-if-exists=.env src/backup.js",
+    "smoke:hosting": "node scripts/hosting-smoke.mjs",
+    "github:upload": "node scripts/github-publish.mjs"
+  },
+  "dependencies": {
+    "discord.js": "14.22.1"
+  }
+}

@@ -1,0 +1,31 @@
+SHADOW STORE V3.2: RAILWAY BUILD FIX
+
+Your screenshot says:
+1. Only the ZIP archive is in GitHub. Railway cannot build a ZIP.
+2. ADMIN_PASSWORD and STOCK_KEY are not set in Railway Variables.
+
+DO THIS IN ORDER:
+
+1. Extract all files from this ZIP. Keep package.json and src in the ROOT.
+2. Run UPLOAD-TO-GITHUB.cmd from the extracted Windows folder.
+   If tools are missing, install the official Git, GitHub CLI or Node.js tools it lists, then reopen.
+   Sign in to your own GitHub account when prompted.
+   For repository use the actual target repository URL or press Enter for shadow-store-bot.
+   Type CREATE if you want a new PRIVATE repo.
+   Type PUSH to upload real app files.
+   Wait for SUCCESS plus your repo URL and commit SHA.
+   It does NOT push this ZIP or your passwords/database.
+3. Open Railway, select the bot service connected to that repository and branch.
+   Set Root Directory to /. Set Start Command to npm start. Select Railpack.
+   For a NEW store only: run GENERATE-RAILWAY-SECRETS.cmd, then open Railway
+   Variables > Raw Editor and paste the copied ADMIN_PASSWORD and STOCK_KEY lines.
+   If you have a database already, retain the original STOCK_KEY instead of generating one.
+4. Set DISCORD_TOKEN, DISCORD_CLIENT_ID, DISCORD_GUILD_ID, OWNER_USER_IDS as
+   real values in Railway Variables. Set MANUAL_UPI / other variables as needed.
+   Add persistent Volume mounted at /app/data before processing real sales.
+5. Deploy. Healthcheck Path: /health. Single replica. Do not set a fixed PORT.
+   When deployed, generate a HTTPS domain in Railway Networking for the dashboard.
+
+Never upload an archive as the only file on GitHub. Do not upload .env or secrets.
+The GitHub uploader keeps your account private and never force-pushes.
+For more detail read RAILWAY-GITHUB-SETUP.md.

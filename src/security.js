@@ -1,0 +1,13 @@
+import {createHmac,createHash,randomBytes,scryptSync,timingSafeEqual} from 'node:crypto';
+const equal=(a,b)=>a.length===b.length&&timingSafeEqual(a,b);
+export function hashPassword(password){if(typeof password!=='string'||password.length<14||password.length>256)throw new Error('Password must be 14–256 characters');const salt=randomBytes(16).toString('hex');return salt+':'+scryptSync(password,salt,64).toString('hex')}
+export function verifyPassword(password,stored){if(typeof password!=='string'||password.length>256||!stored)return false;const [salt,hex]=stored.split(':');if(!/^[0-9a-f]{32}$/.test(salt)||!/^[0-9a-f]{128}$/.test(hex))return false;return equal(scryptSync(password,salt,64),Buffer.from(hex,'hex'))}
+export const passwordDigest=s=>createHash('sha256').update(String(s)).digest();
+export const safeEqual=(a,b)=>equal(passwordDigest(a),passwordDigest(b));
+export function decodeBase32(input){const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';const s=String(input||'').toUpperCase().replace(/[\s=]/g,'');if(!s||!/^[A-Z2-7]+$/.test(s))throw Error('Invalid Base32 authenticator secret');let acc=0,bits=0;const bytes=[];for(const c of s){acc=(acc<<5)|alphabet.indexOf(c);bits+=5;if(bits>=8){bits-=8;bytes.push((acc>>bits)&255)}}return Buffer.from(bytes)}
+export function totp(secret,counter){const b=Buffer.alloc(8);b.writeBigUInt64BE(BigInt(counter));const digest=createHmac('sha1',decodeBase32(secret)).update(b).digest();const offset=digest.at(-1)&15;return String((digest.readUInt32BE(offset)&0x7fffffff)%1000000).padStart(6,'0')}
+export function verifyTotp(secret,code,now=Date.now()){if(!secret)return null;if(typeof code!=='string'||!/^\d{6}$/.test(code))return false;const ctr=Math.floor(now/30000);for(const c of [ctr,ctr-1,ctr+1])if(safeEqual(totp(secret,c),code))return c;return false}
+export const roles={owner:['overview','orders','products','coupons','customers','tickets','logs','reports','security','team','approvals','channels'],finance:['overview','orders','customers','reports'],inventory:['overview','products','coupons'],support:['overview','tickets','customers'],analyst:['overview','reports']};
+export const actions={product:'inventory',stock:'inventory',remove:'inventory',coupon:'inventory',approve:'finance',confirmOwner:'owner',bindChannel:'owner',channelPost:'owner',cancel:'finance',attach:'finance',reconcile:'finance',refund:'finance',note:'finance',block:'owner',unblock:'owner',settings:'owner',staff:'owner',disableStaff:'owner'};
+export function permitted(role,action){return Boolean(Object.hasOwn(actions,action)&&(role==='owner'||actions[action]===role))}
+export function csvCell(value){let s=String(value??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}

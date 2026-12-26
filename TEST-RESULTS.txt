@@ -1,0 +1,50 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> shadow-store@3.2.0 test
+> node --test
+
+✔ upload repairs a ZIP-only repository, preserves history, never stages secrets (280.72781ms)
+✔ uploader restricts repository destinations and excludes sensitive files (1.052863ms)
+✔ duplicate encrypted stock is rejected atomically across products (17.136212ms)
+✔ maintenance, blocklist, account age, cooldown and purchase limits (10.765379ms)
+✔ expired, minimum-value and per-customer coupon constraints (9.570853ms)
+✔ dual manual approval requires distinct reviewers and cannot be bypassed (22.441627ms)
+✔ refund ledger protects amount, stock and delivery after full refund (14.38316ms)
+✔ stock alert subscriptions and notes (6.744867ms)
+✔ password hashes, authenticator and CSV formula guards (207.596565ms)
+✔ web staff roles, authentication, session revocation, CSV privacy (374.782883ms)
+✔ MFA gating and code replay protection (17.297596ms)
+✔ atomic backup is readable and wrong stock key rejected (10.678919ms)
+✔ interactive checkout modal serializes valid Discord form (359.402661ms)
+✔ dual-review cross-interface check blocks reusing a second platform identity (6.029731ms)
+✔ staff review can never release order; only configured owner, idempotent confirmation and channels (26.304482ms)
+✔ owner may directly approve bank-checked manual payment unless dual staff review is enabled (13.86009ms)
+✔ signed captured gateway payment waits for owner; repeats do not duplicate notifications (12.151652ms)
+✔ channel mapping normalizes emoji and spelling, rejects ambiguous duplicates (0.994134ms)
+✔ persistent channel outbox, announcement scheduling and delivery acknowledgement (9.56242ms)
+✔ polls one vote per member, updates, giveaways and feedback limits (11.164849ms)
+✔ HTTP refuses finance owner confirmation and dashboard owner releases paid order (247.878693ms)
+✔ stock reserved, coupon applied, manual approval and claim (29.775227ms)
+✔ cancellation restores inventory and coupon (8.43734ms)
+✔ duplicate manual reference, encrypted payload, reserved stock protected (8.118461ms)
+✔ gateway signature, mismatch and idempotent captured payment (10.380039ms)
+✔ gateway cancellation requires confirmed state (9.271234ms)
+✔ HTTP dashboard authentication, CSRF and protected mutation (83.062409ms)
+✔ Discord command definitions serialize (376.14815ms)
+✔ recovery rejects wrong gateway link and attaches matching order (6.319908ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1251.183709
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> shadow-store@3.2.0 smoke:hosting
+> node scripts/hosting-smoke.mjs
+
+PASS: Railway-like container starts, health and dashboard respond, volume database created, secure owner login works.
+
+GitHub uploader uses a real Git repository in local tests, with GitHub CLI calls mocked; no live GitHub upload was attempted. Windows .cmd launchers were inspected but could not be executed on Linux. Optional Dockerfile was not built. Tests used previously installed locked dependencies; clean online install and live Railway deployment have not been verified.
